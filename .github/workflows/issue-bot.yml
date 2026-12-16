@@ -1,0 +1,92 @@
+name: Bot de issues
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  issue-bot:
+    if: github.event.issue.user.login != 'github-actions[bot]' && github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar issue y comentar
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- issue-bot -->';
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+            const labels = issue.labels.map(l => (typeof l === 'string' ? l : l.name));
+            const esBug = labels.includes('bug');
+
+            function escapar(s) {
+              return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function seccion(titulo) {
+              const regex = new RegExp('^#{1,6}\\s*' + escapar(titulo) + '[\\s:]*$', 'im');
+              const match = body.match(regex);
+              if (!match) return '';
+              const resto = body.slice(match.index + match[0].length);
+              const fin = resto.search(/^#{1,6}\s/m);
+              const contenido = (fin === -1 ? resto : resto.slice(0, fin))
+                .replace(/_No response_/gi, '')
+                .trim();
+              return contenido;
+            }
+
+            const faltantes = [];
+            const requeridos = esBug
+              ? ['¿Qué ocurrió?', 'Pasos para reproducir', 'Comportamiento esperado', 'Entorno']
+              : ['Descripción', 'Problema que resuelve'];
+            for (const titulo of requeridos) {
+              if (!seccion(titulo)) faltantes.push(`**${titulo}**`);
+            }
+
+            const comentario = faltantes.length
+              ? [
+                  marker,
+                  '¡Gracias por abrir este issue! Para poder ayudar mejor, faltan algunos datos:',
+                  '',
+                  ...faltantes.map(f => `- ${f}`),
+                  '',
+                  'Edita el issue y completa esas secciones, por favor.'
+                ].join('\n')
+              : [
+                  marker,
+                  '¡Gracias por abrir este issue! La información está completa y el equipo lo revisará lo antes posible.'
+                ].join('\n');
+
+            const comentarios = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              per_page: 100
+            });
+            const previo = comentarios.find(c => c.body && c.body.includes(marker));
+
+            if (previo) {
+              if (previo.body === comentario) {
+                core.info('Comentario sin cambios; no se actualiza.');
+                return;
+              }
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: previo.id,
+                body: comentario
+              });
+              core.info('Comentario del bot actualizado.');
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: comentario
+              });
+              core.info('Comentario del bot publicado.');
+            }

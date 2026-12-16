@@ -1,0 +1,38 @@
+name: Sugerir una mejora
+description: Propón una nueva funcionalidad o mejora para Asteroids.
+title: "[Mejora]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por tu idea! Cuéntanos qué te gustaría añadir o mejorar.
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Describe la mejora o funcionalidad que propones.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema que resuelve
+      description: ¿Qué problema o necesidad motiva esta propuesta?
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Alternativa sugerida
+      description: ¿Has pensado en alguna forma alternativa de implementarlo o resolverlo?
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexto adicional
+      description: Bocetos, referencias, enlaces o cualquier otro detalle.
+    validations:
+      required: false

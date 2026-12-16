@@ -1,0 +1,50 @@
+name: Reportar un bug
+description: Informa de un error o comportamiento inesperado en Asteroids.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por tomarte el tiempo de reportar un bug. Por favor, completa la mayor cantidad de información posible.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: ¿Qué ocurrió?
+      description: Describe brevemente el bug que encontraste.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: Indica los pasos exactos para reproducir el comportamiento.
+      placeholder: |
+        1. Abre index.html
+        2. Pulsa Espacio
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: ¿Qué esperabas que ocurriera?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: Navegador y sistema operativo.
+      placeholder: "Chrome 120, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexto adicional
+      description: Capturas, errores de la consola o cualquier otro detalle relevante.
+    validations:
+      required: false

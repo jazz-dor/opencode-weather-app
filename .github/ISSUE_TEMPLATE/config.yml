@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Cómo correr Asteroids
+    url: https://github.com/jazz-dor/opencode-weather-app#c%C3%B3mo-correr
+    about: Consulta el README para saber cómo abrir y jugar el juego.
